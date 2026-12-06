@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Divyanshu Patel — Portfolio</title>
+<meta name="description" content="Portfolio of Divyanshu Patel, B.Tech Cyber Security student at Galgotias University: projects, skills, goals and contact.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050806;
+    --panel: #0b120d;
+    --ink: #c7f7d4;
+    --muted: #6f9c7e;
+    --line: #1c3324;
+    --green: #39ff88;
+    --green-dim: #1f9d55;
+    --cyan: #5ef2ff;
+    --red: #ff4d6d;
+    --radius: 4px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--ink); font-family: 'JetBrains Mono', monospace; font-size: 15px; line-height: 1.65; overflow-x: hidden; }
+  a { color: var(--green); text-decoration: none; }
+  a:hover { text-shadow: 0 0 8px var(--green); }
+  ::selection { background: var(--green); color: #000; }
+
+  /* Matrix-style rain canvas */
+  #rain { position: fixed; inset: 0; z-index: -2; opacity: .18; }
+  /* Scanlines + vignette */
+  body::before { content: ''; position: fixed; inset: 0; z-index: 500; pointer-events: none;
+    background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,0) 2px, rgba(0,0,0,.18) 3px);
+  }
+  body::after { content: ''; position: fixed; inset: 0; z-index: 499; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.7)); }
+
+  #progress { position: fixed; top: 0; left: 0; height: 2px; width: 0; background: var(--green); box-shadow: 0 0 10px var(--green); z-index: 200; }
+
+  header.nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 6vw; background: rgba(5,8,6,.85); backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { color: var(--green); font-weight: 700; }
+  .brand .prompt { color: var(--muted); }
+  .nav ul { display: flex; gap: 22px; list-style: none; font-size: .85rem; }
+  .nav ul a { color: var(--muted); }
+  .nav ul a::before { content: '['; color: var(--green-dim); }
+  .nav ul a::after { content: ']'; color: var(--green-dim); }
+  .nav ul a:hover, .nav ul a.active { color: var(--green); }
+
+  main { max-width: 1080px; margin: 0 auto; padding: 0 6vw; }
+  section { padding: 100px 0 30px; }
+
+  .term { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 0 0 1px rgba(57,255,136,.04), 0 20px 50px rgba(0,0,0,.6); overflow: hidden; }
+  .term-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #08100b; border-bottom: 1px solid var(--line); font-size: .78rem; color: var(--muted); }
+  .term-bar i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .term-bar i:nth-child(1) { background: var(--red); } .term-bar i:nth-child(2) { background: #ffd166; } .term-bar i:nth-child(3) { background: var(--green-dim); }
+  .term-bar .title { margin-left: auto; margin-right: auto; }
+  .term-body { padding: 22px 24px; }
+  .prompt { color: var(--green); }
+  .cmd { color: var(--cyan); }
+  .out { color: var(--ink); }
+  .dim { color: var(--muted); }
+  .cursor { display: inline-block; width: .6em; height: 1em; background: var(--green); vertical-align: -.15em; animation: blink 1s steps(2) infinite; margin-left: 2px; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* Hero */
+  .hero { min-height: 92vh; display: flex; flex-direction: column; align-items: center; gap: 36px; padding-top: 100px; }
+  .hero > div:first-child { width: 100%; max-width: 760px; }
+  .hero .photo-wrap { order: -1; margin: 0 auto; }
+  @media (max-width: 880px) { .hero .photo-wrap { max-width: 240px; } }
+  .hero h1 { font-size: clamp(2.2rem, 5.6vw, 4.4rem); font-weight: 700; line-height: 1.05; color: var(--green); text-shadow: 0 0 18px rgba(57,255,136,.35); margin-top: 14px; }
+  .glitch { position: relative; display: inline-block; cursor: pointer; }
+  .glitch.run::before, .glitch.run::after { content: attr(data-text); position: absolute; left: 0; top: 0; }
+  .glitch.run::before { color: var(--red); animation: g1 .4s steps(2) 1; clip-path: inset(0 0 50% 0); }
+  .glitch.run::after { color: var(--cyan); animation: g2 .4s steps(2) 1; clip-path: inset(50% 0 0 0); }
+  @keyframes g1 { 0%{transform:translate(0)} 25%{transform:translate(-5px,1px)} 50%{transform:translate(3px,-2px)} 100%{transform:translate(0)} }
+  @keyframes g2 { 0%{transform:translate(0)} 25%{transform:translate(5px,-1px)} 50%{transform:translate(-3px,2px)} 100%{transform:translate(0)} }
+  .role { margin-top: 16px; color: var(--cyan); min-height: 1.6em; }
+  .intro { margin-top: 16px; color: var(--muted); max-width: 560px; }
+  .hero .cta { margin-top: 28px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 10px 18px; border: 1px solid var(--green); color: var(--green); font-size: .88rem; transition: background .2s, color .2s, box-shadow .2s; }
+  .btn:hover { background: var(--green); color: #000; box-shadow: 0 0 18px rgba(57,255,136,.45); }
+  .btn.solid { background: var(--green); color: #000; }
+
+  .stats { margin-top: 36px; display: flex; gap: 30px; flex-wrap: wrap; }
+  .stat .num { font-size: 1.9rem; color: var(--green); font-weight: 700; text-shadow: 0 0 10px rgba(57,255,136,.4); }
+  .stat .lbl { font-size: .78rem; color: var(--muted); }
+
+  .photo-wrap { position: relative; width: 100%; max-width: 300px; margin: 0 auto; }
+  .photo { position: relative; aspect-ratio: 1; border: 1px solid var(--green); border-radius: 50%; overflow: hidden; background: #071009; box-shadow: 0 0 0 6px rgba(57,255,136,.05), 0 0 40px rgba(57,255,136,.25); display: flex; align-items: center; justify-content: center; transition: transform .4s ease; }
+  .photo:hover { transform: scale(1.03); }
+  .photo img { width: 100%; height: 100%; object-fit: cover; display: block; filter: contrast(1.05) saturate(.8) hue-rotate(-10deg); }
+  .photo .initials { font-size: 3.6rem; font-weight: 700; color: var(--green); text-shadow: 0 0 14px var(--green); }
+  .photo-caption { margin-top: 14px; text-align: center; font-size: .78rem; color: var(--muted); }
+  .photo-wrap::after { content: ''; position: absolute; inset: -10px; border: 1px dashed var(--green-dim); border-radius: 50%; animation: spin 24s linear infinite; pointer-events: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .section-title { display: flex; align-items: center; gap: 10px; margin-bottom: 26px; color: var(--green); font-size: 1.1rem; }
+  .section-title .cmd { color: var(--cyan); }
+  .section-title .path { color: var(--muted); font-weight: 400; font-size: .85rem; }
+
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  @media (max-width: 800px) { .about-grid { grid-template-columns: 1fr; } }
+  .about-grid p { color: var(--ink); margin-bottom: 12px; }
+  .about-grid p b { color: var(--green); font-weight: 500; }
+  .kv { display: grid; grid-template-columns: 110px 1fr; gap: 6px 14px; font-size: .9rem; margin-top: 12px; }
+  .kv dt { color: var(--muted); }
+  .kv dd { color: var(--ink); }
+  .objective { border-left: 2px solid var(--green); padding: 10px 14px; background: rgba(57,255,136,.04); color: var(--ink); font-size: .92rem; margin-top: 14px; }
+
+  .flip { perspective: 1000px; height: 260px; cursor: pointer; }
+  .flip-inner { position: relative; width: 100%; height: 100%; transition: transform .7s cubic-bezier(.2,.8,.2,1); transform-style: preserve-3d; }
+  .flip.on .flip-inner { transform: rotateY(180deg); }
+  .flip-face { position: absolute; inset: 0; backface-visibility: hidden; background: var(--panel); border: 1px solid var(--line); padding: 22px; display: flex; flex-direction: column; gap: 8px; }
+  .flip-face.back { transform: rotateY(180deg); border-color: var(--green-dim); }
+  .flip-face h3 { color: var(--green); font-size: .95rem; font-weight: 500; }
+  .flip-face p { color: var(--muted); font-size: .9rem; }
+  .flip-face .hint { margin-top: auto; font-size: .72rem; color: var(--cyan); }
+
+  .edu-list { display: grid; gap: 12px; }
+  .edu { background: var(--panel); border: 1px solid var(--line); padding: 16px 20px; display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; transition: border-color .25s, box-shadow .25s; }
+  .edu:hover { border-color: var(--green-dim); box-shadow: 0 0 18px rgba(57,255,136,.1); }
+  .edu h3 { font-size: 1rem; color: var(--ink); font-weight: 500; }
+  .edu p { color: var(--muted); font-size: .88rem; }
+  .edu .when { color: var(--cyan); font-size: .85rem; white-space: nowrap; }
+
+  .skill-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .skill-card { background: var(--panel); border: 1px solid var(--line); padding: 20px; transition: border-color .25s; }
+  .skill-card:hover { border-color: var(--green-dim); }
+  .skill-card h3 { font-size: .9rem; color: var(--cyan); font-weight: 500; margin-bottom: 14px; }
+  .skill-card h3::before { content: '$ ls '; color: var(--muted); }
+  .level { margin-bottom: 12px; }
+  .level-row { display: flex; justify-content: space-between; font-size: .85rem; margin-bottom: 4px; }
+  .bar { height: 8px; background: #0f1f15; border: 1px solid var(--line); }
+  .fill { height: 100%; width: 0; background: repeating-linear-gradient(90deg, var(--green) 0 8px, var(--green-dim) 8px 10px); transition: width 1.2s steps(14, end); }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag { font-size: .78rem; padding: 4px 10px; border: 1px solid var(--line); color: var(--ink); transition: all .2s; cursor: default; }
+  .tag:hover { border-color: var(--green); color: var(--green); box-shadow: 0 0 10px rgba(57,255,136,.25); }
+
+  .projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+  .project { position: relative; overflow: hidden; background: var(--panel); border: 1px solid var(--line); padding: 22px; display: flex; flex-direction: column; gap: 10px; transition: transform .2s ease-out, border-color .25s; transform-style: preserve-3d; }
+  .project:hover { border-color: var(--green-dim); }
+  .project .meta { font-size: .72rem; color: var(--muted); }
+  .project .meta::before { content: '> '; color: var(--green); }
+  .project h3 { font-size: 1.08rem; color: var(--green); font-weight: 700; }
+  .project p { color: var(--ink); font-size: .9rem; }
+  .project ul { list-style: none; color: var(--muted); font-size: .86rem; }
+  .project ul li::before { content: '→ '; color: var(--cyan); }
+  .project .stack { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
+  .project .stack span { font-size: .72rem; color: var(--cyan); border: 1px solid #1e4a55; padding: 2px 7px; }
+  .project .link { font-size: .85rem; }
+  .project .ripple { position: absolute; border-radius: 50%; background: rgba(57,255,136,.25); transform: scale(0); animation: ripple .7s ease-out forwards; pointer-events: none; }
+  @keyframes ripple { to { transform: scale(3.5); opacity: 0; } }
+
+  .timeline { position: relative; padding-left: 22px; border-left: 1px dashed var(--line); }
+  .tl-item { position: relative; margin-bottom: 22px; cursor: pointer; }
+  .tl-item::before { content: '■'; position: absolute; left: -29px; top: 0; color: var(--line); transition: color .3s, text-shadow .3s; }
+  .tl-item.open::before { color: var(--green); text-shadow: 0 0 8px var(--green); }
+  .tl-item h4 { font-size: .98rem; color: var(--ink); font-weight: 500; }
+  .tl-item .when { color: var(--cyan); font-size: .8rem; }
+  .tl-item .detail { max-height: 0; overflow: hidden; color: var(--muted); font-size: .9rem; opacity: 0; transition: max-height .5s ease, opacity .4s; }
+  .tl-item.open .detail { max-height: 160px; opacity: 1; }
+  .tl-item .more { font-size: .72rem; color: var(--green-dim); }
+
+  /* Goals: terminal output that types out line by line */
+  .goals-out { min-height: 160px; white-space: pre-wrap; color: var(--ink); }
+  .goals-out .g { color: var(--green); }
+  .goals-out .y { color: var(--cyan); }
+  .goal-list { list-style: none; margin-top: 10px; display: grid; gap: 10px; }
+  .goal-list li { border: 1px solid var(--line); background: var(--panel); padding: 14px 16px; cursor: pointer; transition: border-color .25s, box-shadow .25s; }
+  .goal-list li:hover { border-color: var(--green-dim); box-shadow: 0 0 16px rgba(57,255,136,.12); }
+  .goal-list li .k { color: var(--green); font-weight: 700; }
+  .goal-list li .yr { color: var(--cyan); font-size: .82rem; margin-left: 6px; }
+  .goal-list li .why { display: none; margin-top: 6px; color: var(--muted); font-size: .88rem; }
+  .goal-list li.open .why { display: block; }
+  .goal-list li.open { border-color: var(--green); }
+
+  .lang-cert { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 700px) { .lang-cert { grid-template-columns: 1fr; } }
+  .mini { background: var(--panel); border: 1px solid var(--line); padding: 18px 20px; }
+  .mini h3 { font-size: .9rem; color: var(--cyan); font-weight: 500; margin-bottom: 8px; }
+  .mini ul { list-style: none; color: var(--ink); font-size: .9rem; }
+  .mini li::before { content: '> '; color: var(--green); }
+
+  .contact-list { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .contact-list a, .contact-list button { font: inherit; font-size: .88rem; background: transparent; border: 1px solid var(--green); padding: 10px 16px; color: var(--green); cursor: pointer; transition: all .2s; }
+  .contact-list a:hover, .contact-list button:hover { background: var(--green); color: #000; box-shadow: 0 0 18px rgba(57,255,136,.4); }
+  .contact-list a.primary { background: var(--green); color: #000; }
+  .contact-list button.done { background: var(--cyan); border-color: var(--cyan); color: #000; }
+  .email-line { margin-top: 16px; color: var(--muted); font-size: .88rem; }
+
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 160%); background: #000; border: 1px solid var(--green); color: var(--green); padding: 9px 16px; font-size: .85rem; transition: transform .35s cubic-bezier(.2,.8,.2,1); z-index: 600; }
+  .toast.show { transform: translate(-50%, 0); }
+
+  footer { color: var(--muted); font-size: .78rem; padding: 40px 0 30px; text-align: center; border-top: 1px solid var(--line); margin-top: 60px; }
+  footer span { color: var(--green); }
+</style>
+</head>
+<body>
+
+<canvas id="rain"></canvas>
+<div id="progress"></div>
+
+<header class="nav" id="nav">
+  <div class="brand"><span class="prompt">root@divyanshu:~$</span> whoami</div>
+  <ul>
+    <li><a href="#about">about</a></li>
+    <li><a href="#education">edu</a></li>
+    <li><a href="#skills">skills</a></li>
+    <li><a href="#projects">projects</a></li>
+    <li><a href="#goals">goals</a></li>
+    <li><a href="#contact">contact</a></li>
+  </ul>
+</header>
+
+<main>
+
+  <section class="hero" id="home">
+    <div>
+      <div class="term">
+        <div class="term-bar"><i></i><i></i><i></i><span class="title">portfolio — zsh</span></div>
+        <div class="term-body">
+          <div><span class="prompt">root@divyanshu:~$</span> <span class="cmd">cat profile.txt</span></div>
+          <h1 class="glitch" id="name" data-text="DIVYANSHU PATEL">DIVYANSHU PATEL</h1>
+          <div class="role" id="typed" title="Click to replay">B.Tech Cyber Security</div>
+          <p class="intro">First-year Cyber Security student at Galgotias University, building web applications and security tools. This is my portfolio: projects, skills, goals and contact.</p>
+          <div class="cta">
+            <a class="btn solid" href="#projects">./view_projects</a>
+            <a class="btn" href="#contact">./contact_me</a>
+          </div>
+          <div class="stats">
+            <div class="stat"><div class="num" data-count="50">0</div><div class="lbl">AI tools listed</div></div>
+            <div class="stat"><div class="num" data-count="3">0</div><div class="lbl">projects shipped</div></div>
+            <div class="stat"><div class="num" data-count="4">0</div><div class="lbl">programming skills</div></div>
+          </div>
+          <div><span class="prompt">root@divyanshu:~$</span> <span class="cursor"></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="photo-wrap">
+      <div class="photo">
+        <img src="photo.jpg" alt="Divyanshu Patel" onerror="this.remove()">
+        <span class="initials">DP</span>
+      </div>
+      <div class="photo-caption">// Dadri, Uttar Pradesh, India</div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="section-title reveal"><span class="cmd">$ cat about.txt</span></div>
+    <div class="about-grid">
+      <div class="reveal">
+        <p>I am <b>Divyanshu Patel</b>, a first-year B.Tech student in Cyber Security at Galgotias University.</p>
+        <p>I learn by shipping small, real projects: from a published AI tools directory to an AI-based monitoring system built for a national hackathon.</p>
+        <div class="objective"><b>objective:</b> build a strong foundation in cyber security and software development, learn ethical hacking and defensive security through practice, and grow into a security engineer who protects the systems people depend on.</div>
+        <dl class="kv">
+          <dt>location</dt><dd>Dadri, Uttar Pradesh, India</dd>
+          <dt>languages</dt><dd>English, Hindi, Gujarati (comprehension)</dd>
+          <dt>certification</dt><dd>Wadhwani Foundation course (completed)</dd>
+        </dl>
+      </div>
+      <div class="flip reveal" id="flip">
+        <div class="flip-inner">
+          <div class="flip-face">
+            <h3>$ cat focus.txt</h3>
+            <p>Building for the web, understanding how systems are secured, and learning by making things.</p>
+            <span class="hint">[click to flip]</span>
+          </div>
+          <div class="flip-face back">
+            <h3>$ cat status.txt</h3>
+            <p>Developing Suraksha AI further, practising ethical hacking fundamentals, and learning C and Python in depth.</p>
+            <span class="hint">[click to flip back]</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="education">
+    <div class="section-title reveal"><span class="cmd">$ cat education.log</span></div>
+    <div class="edu-list">
+      <div class="edu reveal">
+        <div><h3>B.Tech in Cyber Security</h3><p>Galgotias University</p></div>
+        <div class="when">2026–2030 · 1st year</div>
+      </div>
+      <div class="edu reveal">
+        <div><h3>Class 12, CBSE</h3><p>Saint-Hood Convent School, Dadri</p></div>
+      </div>
+      <div class="edu reveal">
+        <div><h3>Class 10, CBSE</h3><p>Vishwa Bharti Public School, Greater Noida</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="section-title reveal"><span class="cmd">$ ./skills --levels</span></div>
+    <div class="skill-groups">
+      <div class="skill-card reveal">
+        <h3>languages</h3>
+        <div class="level"><div class="level-row"><span>Python</span><span>intermediate</span></div><div class="bar"><div class="fill" data-w="70"></div></div></div>
+        <div class="level"><div class="level-row"><span>C</span><span>intermediate</span></div><div class="bar"><div class="fill" data-w="70"></div></div></div>
+        <div class="level"><div class="level-row"><span>SQL</span><span>basic</span></div><div class="bar"><div class="fill" data-w="35"></div></div></div>
+      </div>
+      <div class="skill-card reveal">
+        <h3>web</h3>
+        <div class="level"><div class="level-row"><span>HTML</span><span>basic</span></div><div class="bar"><div class="fill" data-w="40"></div></div></div>
+        <div class="level"><div class="level-row"><span>CSS</span><span>basic</span></div><div class="bar"><div class="fill" data-w="40"></div></div></div>
+        <div class="level"><div class="level-row"><span>JavaScript</span><span>basic</span></div><div class="bar"><div class="fill" data-w="40"></div></div></div>
+      </div>
+      <div class="skill-card reveal">
+        <h3>tools &amp; platforms</h3>
+        <div class="tools">
+          <span class="tag">git</span><span class="tag">github-pages</span><span class="tag">firebase</span><span class="tag">fastapi</span><span class="tag">sqlalchemy</span><span class="tag">jwt</span><span class="tag">linux</span><span class="tag">kali (learning)</span><span class="tag">ble</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="section-title reveal"><span class="cmd">$ ls ./projects</span></div>
+    <div class="projects">
+      <article class="project reveal" data-ripple>
+        <div class="meta">smart-india-hackathon-2026</div>
+        <h3>Suraksha AI</h3>
+        <p>AI-based predictive stress and welfare monitoring for uniformed personnel, built for the SIH 2026 software category.</p>
+        <ul>
+          <li>FastAPI backend, JWT auth, role-based access (admin / officer / personnel)</li>
+          <li>Risk engine combining self-reports with heart-rate indicators</li>
+          <li>PWA frontend with smartwatch heart-rate support over Bluetooth</li>
+        </ul>
+        <div class="stack"><span>python</span><span>fastapi</span><span>sqlalchemy</span><span>jwt</span><span>pwa</span><span>ble</span></div>
+      </article>
+      <article class="project reveal" data-ripple>
+        <div class="meta">web · published</div>
+        <h3>VentureDecoded: AI Tools Directory</h3>
+        <p>A published website listing 50+ AI tools, each with a link and a short description of what it does.</p>
+        <a class="link" href="https://venturedecoded.github.io" target="_blank" rel="noopener">venturedecoded.github.io →</a>
+        <div class="stack"><span>html</span><span>css</span><span>javascript</span><span>github-pages</span></div>
+      </article>
+      <article class="project reveal" data-ripple>
+        <div class="meta">web-app · 2026</div>
+        <h3>Ishin: Private Chat</h3>
+        <p>A private messaging web app for two users, with text, image and emoji support in an Instagram-style interface.</p>
+        <ul>
+          <li>Built with Firebase for messaging</li>
+          <li>Responsive, mobile-friendly interface</li>
+        </ul>
+        <div class="stack"><span>firebase</span><span>javascript</span><span>html/css</span><span>github-pages</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="goals">
+    <div class="section-title reveal"><span class="cmd">$ cat goals.txt</span></div>
+    <div class="term reveal">
+      <div class="term-bar"><i></i><i></i><i></i><span class="title">goals — 2026 → 2032</span></div>
+      <div class="term-body">
+        <div class="goals-out" id="goalsOut"></div>
+        <ul class="goal-list" id="goalList">
+          <li data-goal>
+            <span class="k">[01] Become an ethical hacker</span><span class="yr">· target: 2032</span>
+            <div class="why">Master penetration testing and defensive security through practice, with lab work on Kali Linux tools and CTF challenges.</div>
+          </li>
+          <li data-goal>
+            <span class="k">[02] Be a recognised security engineer</span><span class="yr">· target: 2032</span>
+            <div class="why">Grow into a security engineer who protects the systems people depend on, and build a reputation for clean, secure code.</div>
+          </li>
+          <li data-goal>
+            <span class="k">[03] Build a billion-dollar venture</span><span class="yr">· target: 2032</span>
+            <div class="why">Turn a product idea into a company, starting with projects like Suraksha AI and Ishin, and build it to billion-dollar scale.</div>
+          </li>
+          <li data-goal>
+            <span class="k">[04] Lead in global cyber security</span><span class="yr">· target: 2032</span>
+            <div class="why">Work toward a top-tier position in the field, through hands-on research, competitions and contributions to open security tools.</div>
+          </li>
+        </ul>
+        <div class="dim" style="margin-top:12px;font-size:.78rem">// click a goal to expand</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="journey">
+    <div class="section-title reveal"><span class="cmd">$ git log --oneline</span></div>
+    <div class="timeline reveal">
+      <div class="tl-item" data-toggle>
+        <h4>Suraksha AI · Smart India Hackathon 2026</h4>
+        <div class="when">2026-10</div>
+        <div class="detail">Designed and built an AI-based welfare monitoring system, covering the backend, a PWA frontend and smartwatch integration.</div>
+        <div class="more">[expand]</div>
+      </div>
+      <div class="tl-item" data-toggle>
+        <h4>Ishin private chat application</h4>
+        <div class="when">2026-11</div>
+        <div class="detail">Built and deployed an Instagram-style private chat application with Firebase and GitHub Pages.</div>
+        <div class="more">[expand]</div>
+      </div>
+      <div class="tl-item" data-toggle>
+        <h4>Started B.Tech in Cyber Security</h4>
+        <div class="when">2026 → present</div>
+        <div class="detail">Began the B.Tech in Cyber Security at Galgotias University, and completed a Wadhwani Foundation course alongside it.</div>
+        <div class="more">[expand]</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="certs">
+    <div class="section-title reveal"><span class="cmd">$ cat credentials.txt</span></div>
+    <div class="lang-cert">
+      <div class="mini reveal">
+        <h3>languages</h3>
+        <ul><li>English</li><li>Hindi</li><li>Gujarati (comprehension)</li></ul>
+      </div>
+      <div class="mini reveal">
+        <h3>certification</h3>
+        <ul><li>Wadhwani Foundation course (completed)</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="section-title reveal"><span class="cmd">$ ./contact --open</span></div>
+    <div class="contact-list reveal">
+      <a class="primary" href="mailto:divyanshupatel.241007@gmail.com?subject=Portfolio%20enquiry">send_email()</a>
+      <button type="button" data-copy="divyanshupatel.241007@gmail.com">copy_email()</button>
+      <button type="button" data-copy="+91 96679 42169">copy_phone()</button>
+      <a href="https://github.com/SideHustleOfficial" target="_blank" rel="noopener">github</a>
+      <a href="https://www.linkedin.com/in/pateldivyanshu/" target="_blank" rel="noopener">linkedin</a>
+    </div>
+    <p class="email-line reveal">address: <a href="mailto:divyanshupatel.241007@gmail.com">divyanshupatel.241007@gmail.com</a></p>
+  </section>
+
+</main>
+
+<footer>© <span id="year"></span> divyanshu@portfolio · <span>exit 0</span></footer>
+
+<div class="toast" id="toast">copied to clipboard</div>
+
+<script>
+// Matrix rain (subtle)
+(function(){
+  const c = document.getElementById('rain'), g = c.getContext('2d');
+  let w, h, cols, drops;
+  const chars = '01ABCDEF<>/{}[]#$%';
+  function size(){ w = c.width = innerWidth; h = c.height = innerHeight; cols = Math.floor(w / 16); drops = Array(cols).fill(0).map(() => Math.random() * h / 16); }
+  size(); addEventListener('resize', size);
+  (function draw(){
+    g.fillStyle = 'rgba(5,8,6,0.12)'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#39ff88'; g.font = '14px JetBrains Mono, monospace';
+    for (let i = 0; i < cols; i++) {
+      g.fillText(chars[Math.floor(Math.random() * chars.length)], i * 16, drops[i] * 16);
+      if (drops[i] * 16 > h && Math.random() > 0.975) drops[i] = 0;
+      drops[i] += 0.5;
+    }
+    requestAnimationFrame(draw);
+  })();
+})();
+
+// Progress and nav state
+const bar = document.getElementById('progress');
+const nav = document.getElementById('nav');
+addEventListener('scroll', () => {
+  const h = document.documentElement;
+  bar.style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + '%';
+});
+
+// Active nav link
+const navLinks = document.querySelectorAll('.nav ul a');
+const sectionIO = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (en.isIntersecting) navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id));
+  });
+}, { rootMargin: '-45% 0px -50% 0px' });
+document.querySelectorAll('main section[id]').forEach(s => sectionIO.observe(s));
+
+// Counters
+function countUp(el) {
+  const target = +el.dataset.count; const start = performance.now(); const dur = 1200;
+  (function tick(now) {
+    const p = Math.min((now - start) / dur, 1);
+    el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))) + (target >= 10 ? '+' : '');
+    if (p < 1) requestAnimationFrame(tick);
+  })(start);
+}
+document.querySelectorAll('[data-count]').forEach(countUp);
+
+// Scroll reveal, skill bars
+const io = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (!en.isIntersecting) return;
+    en.target.classList.add('in');
+    en.target.querySelectorAll('.fill').forEach(f => f.style.width = f.dataset.w + '%');
+    io.unobserve(en.target);
+  });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+// Name glitch on click
+const name = document.getElementById('name');
+name.addEventListener('click', () => { name.classList.remove('run'); void name.offsetWidth; name.classList.add('run'); });
+
+// Role line: typing loop, click to replay
+const phrases = ['B.Tech Cyber Security', 'Web Developer', 'AI Builder', 'Learning Ethical Hacking'];
+const typed = document.getElementById('typed');
+let pi = 0, ci = 0, deleting = false, timer;
+function typeLoop() {
+  const word = phrases[pi];
+  typed.textContent = '> ' + (deleting ? word.slice(0, ci--) : word.slice(0, ++ci));
+  let delay = deleting ? 40 : 85;
+  if (!deleting && ci === word.length) { delay = 1500; deleting = true; }
+  else if (deleting && ci === 0) { deleting = false; pi = (pi + 1) % phrases.length; delay = 250; }
+  timer = setTimeout(typeLoop, delay);
+}
+typeLoop();
+typed.addEventListener('click', () => { clearTimeout(timer); pi = 0; ci = 0; deleting = false; typeLoop(); });
+
+// Flip card
+document.getElementById('flip').addEventListener('click', e => e.currentTarget.classList.toggle('on'));
+
+// Goals: type out heading, then expand per click
+const goalsLines = [
+  ['g', '> goal_set --horizon 2032'],
+  ['y', '> status: active'],
+  ['', '> select a goal below to view details.'],
+];
+const goalsOut = document.getElementById('goalsOut');
+let typedOnce = false;
+const goalsIO = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (!en.isIntersecting || typedOnce) return;
+    typedOnce = true;
+    let li = 0;
+    (function nextLine() {
+      if (li >= goalsLines.length) return;
+      const [cls, text] = goalsLines[li++];
+      const span = document.createElement('div');
+      if (cls) span.className = cls;
+      goalsOut.appendChild(span);
+      let i = 0;
+      (function ch() {
+        span.textContent = text.slice(0, ++i);
+        if (i < text.length) setTimeout(ch, 22); else setTimeout(nextLine, 120);
+      })();
+    })();
+  });
+}, { threshold: 0.4 });
+goalsIO.observe(goalsOut);
+
+document.querySelectorAll('[data-goal]').forEach(li => {
+  li.addEventListener('click', () => li.classList.toggle('open'));
+});
+
+// Timeline expand
+document.querySelectorAll('[data-toggle]').forEach(item => {
+  item.addEventListener('click', () => {
+    item.classList.toggle('open');
+    item.querySelector('.more').textContent = item.classList.contains('open') ? '[collapse]' : '[expand]';
+  });
+});
+
+// Project tilt and click ripple
+document.querySelectorAll('[data-ripple]').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+    card.style.transform = `rotateX(${-y * 5}deg) rotateY(${x * 5}deg)`;
+  });
+  card.addEventListener('mouseleave', () => card.style.transform = '');
+  card.addEventListener('click', e => {
+    const r = card.getBoundingClientRect();
+    const s = document.createElement('span');
+    s.className = 'ripple';
+    const size = Math.max(r.width, r.height) * 0.5;
+    s.style.width = s.style.height = size + 'px';
+    s.style.left = (e.clientX - r.left - size / 2) + 'px';
+    s.style.top = (e.clientY - r.top - size / 2) + 'px';
+    card.appendChild(s);
+    setTimeout(() => s.remove(), 800);
+  });
+});
+
+// Copy with clipboard fallback
+const toast = document.getElementById('toast');
+function copyText(text) {
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch (err) {}
+  ta.remove(); return Promise.resolve();
+}
+document.querySelectorAll('[data-copy]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    copyText(btn.dataset.copy).then(() => {
+      btn.classList.add('done');
+      toast.classList.add('show');
+      setTimeout(() => { toast.classList.remove('show'); btn.classList.remove('done'); }, 1600);
+    });
+  });
+});
+
+document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>

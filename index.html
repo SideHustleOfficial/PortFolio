@@ -10,6 +10,44 @@
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 </script>
 <script>let k='';addEventListener('keydown',e=>{k=(k+e.key).slice(-4);if(k==='love'&&!document.getElementById('secret')){const d=document.createElement('div');d.id='secret';d.textContent='> for Ayvan Agarwal';d.style.cssText='position:fixed;bottom:60px;left:50%;transform:translateX(-50%);color:#39ff88;font-family:JetBrains Mono,monospace;z-index:700;text-shadow:0 0 10px #39ff88';document.body.appendChild(d);}});</script>
+<div style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:800;">
+  <input id="loveBox" type="text" placeholder="type something..." style="font-family:JetBrains Mono,monospace;background:#0b120d;color:#39ff88;border:1px solid #39ff88;padding:10px 14px;outline:none;width:240px;">
+</div>
+<style>
+  .heart { position:fixed; font-size:24px; z-index:900; pointer-events:none; animation:floatUp 2.4s ease-out forwards; }
+  @keyframes floatUp { to { transform: translateY(-260px) rotate(20deg); opacity:0; } }
+  #loveMsg { position:fixed; top:45%; left:50%; transform:translate(-50%,-50%) scale(.6); font-family:JetBrains Mono,monospace; font-size:2rem; color:#39ff88; text-shadow:0 0 18px #39ff88; z-index:850; opacity:0; transition:transform .6s, opacity .6s; pointer-events:none; }
+  #loveMsg.show { opacity:1; transform:translate(-50%,-50%) scale(1); }
+</style>
+<script>
+(function(){
+  const box = document.getElementById('loveBox');
+  box.addEventListener('input', () => {
+    if (box.value.trim().toLowerCase() !== 'love') return;
+    box.value = '';
+    for (let i = 0; i < 25; i++) {
+      setTimeout(() => {
+        const h = document.createElement('div');
+        h.className = 'heart';
+        h.textContent = ['❤','💚','💖','✨'][Math.floor(Math.random()*4)];
+        h.style.left = (Math.random()*100) + 'vw';
+        h.style.bottom = '20vh';
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 2400);
+      }, i * 90);
+    }
+    let m = document.getElementById('loveMsg');
+    if (!m) {
+      m = document.createElement('div');
+      m.id = 'loveMsg';
+      m.textContent = '> for Ayvan Agarwal';
+      document.body.appendChild(m);
+    }
+    requestAnimationFrame(() => m.classList.add('show'));
+    setTimeout(() => m.classList.remove('show'), 4000);
+  });
+})();
+</script>
 </body>
 </html>
 <style>
